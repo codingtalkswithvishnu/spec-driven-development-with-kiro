@@ -21,7 +21,7 @@ AlreadyWithdrawn: success=true
 Audit records: 1; pending events: 1
 ```
 
-The checks finish with `12/12 checks passed`. A failing check returns a nonzero
+The checks finish with `13/13 checks passed`. A failing check returns a nonzero
 exit code. This is an executable checks project; `dotnet test` is not its runner.
 
 ## Build your own with Kiro

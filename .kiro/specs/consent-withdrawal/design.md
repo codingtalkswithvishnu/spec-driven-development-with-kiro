@@ -1,8 +1,11 @@
 # Reference design
 
 The local Consent.Core boundary is defined in 00-start-here/contracts.md.
-ConsentStore validates the actor and version, recognizes a completed withdrawal,
-then commits the consent, audit, and event objects under one in-memory lock.
+ConsentStore validates the actor, selected record, and ownership. It recognizes
+a completed withdrawal before comparing the expected version for a new transition,
+so an owner can repeat the original completed request. Checked version arithmetic
+fails before mutation. The store commits the consent, audit, and event objects
+under one in-memory lock.
 A pre-commit callback allows a failure check before any collection is changed.
 This models the rule without claiming crash durability.
 

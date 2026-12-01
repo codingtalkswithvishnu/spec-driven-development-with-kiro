@@ -1,0 +1,84 @@
+{
+  "name": "consent-change",
+  "description": "One bounded consent change, independent reviews and at most two correction attempts; no external publishing.",
+  "inputs": {
+    "task": "prompt",
+    "specPath": "file",
+    "runDirectory": "string"
+  },
+  "steps": [
+    {
+      "type": "step",
+      "id": "prepare",
+      "agent": "wf-planner",
+      "prompt": "Read {{specPath}} and the task: {{task}}. Identify the current root and commit. Use a NEW run directory {{runDirectory}} inside this worktree; if it already exists, stop and ask for a new name. Write {{runDirectory}}/scope.md with accepted rules, files, check commands, and exclusions. Do not change application files, tests, acceptance criteria, or external systems. Stop for missing business decisions.",
+      "artifacts": {
+        "prepare": "{{runDirectory}}/scope.md"
+      }
+    },
+    {
+      "type": "repeat",
+      "id": "correction-loop",
+      "maxIterations": 2,
+      "onMaxIterations": "abort",
+      "stopCondition": {
+        "fileCheck": {
+          "path": "{{runDirectory}}/status.json",
+          "jsonPath": "verified",
+          "value": true
+        }
+      },
+      "steps": [
+        {
+          "type": "step",
+          "id": "implement",
+          "agent": "wf-coder",
+          "prompt": "Read {{specPath}}, {{runDirectory}}/scope.md and any prior findings in this run. First write {{runDirectory}}/status.json with verified false. Implement only the accepted task in this isolated worktree. Preserve accepted assertions. Run the relevant checks. Write {{runDirectory}}/change.md with files, commands, exit codes, actual results and limitations. Do not commit, push, deploy, or post externally. Stop if the task needs changed requirements.",
+          "artifacts": {
+            "implement": "{{runDirectory}}/change.md"
+          }
+        },
+        {
+          "type": "parallel",
+          "id": "independent-reviews",
+          "joinPolicy": "all",
+          "branches": [
+            {
+              "type": "step",
+              "id": "ownership",
+              "agent": "wf-planner",
+              "prompt": "Read {{specPath}}, {{runDirectory}}/scope.md, {{runDirectory}}/change.md and the relevant code. Review ownership and preservation of unrelated purposes independently. Write {{runDirectory}}/ownership.md with findings, rule/file references and missing evidence. Do not read retry.md, change application or test files, execute a deployment, or post externally.",
+              "artifacts": {
+                "ownership": "{{runDirectory}}/ownership.md"
+              }
+            },
+            {
+              "type": "step",
+              "id": "retries",
+              "agent": "wf-planner",
+              "prompt": "Read {{specPath}}, {{runDirectory}}/scope.md, {{runDirectory}}/change.md and relevant code. Review completed repeats, version conflicts, atomic failure and outbox behavior independently. Write {{runDirectory}}/retries.md with findings, rule/file references and missing evidence. Do not read ownership.md, change application or test files, deploy, or post externally.",
+              "artifacts": {
+                "retries": "{{runDirectory}}/retries.md"
+              }
+            }
+          ]
+        },
+        {
+          "type": "step",
+          "id": "verify",
+          "agent": "wf-coder",
+          "prompt": "Read {{specPath}}, {{runDirectory}}/ownership.md and {{runDirectory}}/retries.md. Resolve disagreements against the accepted rule and actual source, without editing application or test files in this step. Rerun the agreed relevant checks. Write {{runDirectory}}/status.json as an object with verified (boolean), commandResults (commands and exit codes), findings and limitations. Set verified true ONLY if checks actually ran and passed and no unresolved in-scope finding remains. Record missing live AWS/Kiro evidence. A verified flag is not human release approval. Do not weaken assertions, commit, push, deploy, or post externally.",
+          "artifacts": {
+            "verify": "{{runDirectory}}/status.json"
+          }
+        }
+      ]
+    },
+    {
+      "type": "step",
+      "id": "handoff",
+      "agent": "wf-planner",
+      "prompt": "Read {{runDirectory}}/status.json and the accepted spec. Return the current source revision, changed files, actual check results, findings and outstanding environment verification. Do not change files, commit, push, deploy, post, or claim a human accepted the release."
+    }
+  ]
+}

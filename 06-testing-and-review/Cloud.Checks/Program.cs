@@ -115,6 +115,12 @@ checks.Add(("inconsistent event identity rejected before storage", async () =>
 }
 ));
 var failed = 0;
+checks.Add(("version overflow fails before a cloud transaction", async () =>
+{
+    using var db = new FakeDb { Version = int.MaxValue };
+    await Expect<OverflowException>(() => new ApiFunction(db).Handle(Request("owner", int.MaxValue), context));
+    Check(db.Writes == 0);
+}));
 foreach (var (name, run) in checks) { try { await run(); Console.WriteLine("PASS " + name); } catch (Exception e) { failed++; Console.WriteLine("FAIL " + name + ": " + e.Message); } }
 Console.WriteLine($"{checks.Count - failed}/{checks.Count} cloud adapter checks passed (no AWS calls)"); return failed == 0 ? 0 : 1;
 static void Check(bool condition) { if (!condition) throw new Exception("Expected adapter behavior not observed"); }

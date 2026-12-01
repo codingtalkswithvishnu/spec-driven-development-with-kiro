@@ -20,3 +20,5 @@ review-preview/
 *.suo
 .DS_Store
 Thumbs.db
+.kiro/workflow-runs/
+kiro-review.jsonl

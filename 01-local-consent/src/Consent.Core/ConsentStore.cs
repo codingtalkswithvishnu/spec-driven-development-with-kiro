@@ -36,7 +36,8 @@ public sealed class ConsentStore
             if (current.Owner != actor) return new(false, "Forbidden");
             if (current.Status == ConsentStatus.Withdrawn) return new(true, "AlreadyWithdrawn", current);
             if (current.Version != expectedVersion) return new(false, "Conflict");
-            var next = current with { Status = ConsentStatus.Withdrawn, Version = current.Version + 1 };
+            // A version must never wrap; overflow fails before any record changes.
+            var next = current with { Status = ConsentStatus.Withdrawn, Version = checked(current.Version + 1) };
             var entry = new AuditRecord(requestId, consentId, actor, current.Status, next.Status, DateTimeOffset.UtcNow);
             var notification = new ConsentEvent($"{consentId}:{next.Version}", consentId, current.Purpose, next.Version, next.Status);
             // Failure injection happens before any of the three collections changes.

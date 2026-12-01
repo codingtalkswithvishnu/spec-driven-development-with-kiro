@@ -46,7 +46,7 @@ The cloud stage adds trusted application identity and asynchronous delivery.
 | Folder | Book chapters | What you do |
 | --- | --- | --- |
 | [00-start-here](00-start-here/) | 1–2, 4 | Prepare the brief, stable contracts, and lifecycle notes |
-| [01-local-consent](01-local-consent/) | 3 | Run the completed local reference and its 12 checks |
+| [01-local-consent](01-local-consent/) | 3 | Run the completed local reference and its 13 checks |
 | [02-project-context](02-project-context/) | 5, 7 | Add steering and a bounded verification hook |
 | [03-mcp-context](03-mcp-context/) | 6 | Retrieve fictional issue and design context through a local MCP server |
 | [04-git-workflow](04-git-workflow/) | 8–9 | Preserve a checkpoint and separate work with branches/worktrees |
@@ -87,10 +87,25 @@ differences from becoming an unexplained deployment problem.
 Use the current patched .NET 10 SDK. It is the LTS baseline selected for this
 example and has an AWS Lambda managed runtime. See [Microsoft support](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core)
 and [Lambda C# runtimes](https://docs.aws.amazon.com/lambda/latest/dg/lambda-csharp.html).
-Node.js is needed for the starter, MCP fixture, checks, and CDK; use a version
+Node.js 24 LTS is the checked baseline for the starter, MCP fixture, checks, and CDK; use a version
 supported by the [CDK prerequisites](https://docs.aws.amazon.com/cdk/v2/guide/prerequisites.html).
 
 See [VALIDATION.md](VALIDATION.md) for exactly what was executed. Compilation and
 CDK synthesis do not prove a live cloud deployment works. AWS exercises create
 billable resources only if you explicitly deploy them. Use fictional data and
 an appropriate development account. Each folder explains cleanup.
+
+## Optional review and automation material
+
+Chapter 3's EARS rules are in `.kiro/specs/consent-withdrawal/requirements.md`.
+Folder 06 includes a Gherkin discussion example and a guide to choosing supporting
+representations; no Gherkin runner is required by the code.
+
+Folder 03 includes portable documentation MCP configuration. A restricted
+read-only reviewer is in `.kiro/agents/consent-reviewer.json`, and an optional
+bounded change recipe is in `.kiro/workflows/consent-change.workflow.json`.
+Inspect their instructions, tools, and inputs before using them in Kiro.
+
+Run `node tools/check-learning-materials.mjs` for local configuration structure
+and requirement-reference checks. Those checks do not launch a signed-in Kiro
+workflow or establish account access. See folder 06 and VALIDATION.md for scope.

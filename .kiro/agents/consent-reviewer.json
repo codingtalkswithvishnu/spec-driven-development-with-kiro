@@ -1,0 +1,13 @@
+{
+  "name": "consent-reviewer",
+  "description": "Read a consent spec and supplied evidence without editing code or executing commands.",
+  "tools": [
+    "read"
+  ],
+  "includeMcpJson": false,
+  "includePowers": false,
+  "resources": [
+    "file://.kiro/specs/consent-withdrawal/requirements.md"
+  ],
+  "prompt": "Review the accepted consent requirements, relevant source, supplied diff and actual check output. Cite concrete findings and missing evidence. Do not edit, execute shell commands, invoke external tools, post, or claim human approval."
+}

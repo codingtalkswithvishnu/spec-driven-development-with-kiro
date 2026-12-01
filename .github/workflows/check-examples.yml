@@ -18,11 +18,14 @@ jobs:
       - run: dotnet run --project 01-local-consent/tests/Consent.Checks
       - run: dotnet run --project 06-testing-and-review/Cloud.Checks
       - run: node tools/check-mcp.mjs
+      - run: node tools/check-learning-materials.mjs
       - run: dotnet publish 05-aws-consent/function/Consent.Cloud.csproj -c Release -o 05-aws-consent/function/publish --no-self-contained
       - run: npm ci --ignore-scripts
         working-directory: 05-aws-consent/infra
       - run: npm run synth -- --quiet
         working-directory: 05-aws-consent/infra
       - run: node check-template.mjs
+        working-directory: 05-aws-consent/infra
+      - run: npm audit --audit-level=moderate
         working-directory: 05-aws-consent/infra
       - run: node tools/check-repo.mjs

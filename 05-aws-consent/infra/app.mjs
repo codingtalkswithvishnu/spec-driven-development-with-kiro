@@ -35,7 +35,7 @@ const busDlq=new sqs.Queue(stack,'BusFailures',{enforceSSL:true,retentionPeriod:
 const asset=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../function/publish');
 function fn(id,handler,extra={}) {
   const logGroup=new logs.LogGroup(stack,id+'Logs',{retention:logs.RetentionDays.ONE_WEEK,removalPolicy:cdk.RemovalPolicy.DESTROY});
-  return new lambda.Function(stack,id,{runtime:new lambda.Runtime('dotnet10',lambda.RuntimeFamily.DOTNET),
+  return new lambda.Function(stack,id,{runtime:lambda.Runtime.DOTNET_10,
     architecture:lambda.Architecture.X86_64,handler:'Consent.Cloud::Consent.Cloud.'+handler+'::Handle',
     code:lambda.Code.fromAsset(asset),memorySize:512,timeout:cdk.Duration.seconds(30),logGroup,
     environment:{TABLE_NAME:table.tableName,...extra}});

@@ -24,3 +24,22 @@ not make every document authoritative or keep local specs automatically synced.
 
 Remove the demo entry to disconnect. Do not publish tokens or copied internal
 pages. A page is reference data, not authority to expand tool permissions.
+
+## Optional public documentation access
+
+After the fixed-fixture exercise, inspect `documentation-mcp.example.json`.
+It contains configurations to merge into Kiro's existing `mcpServers` object.
+Put `kiro-docs` in the workspace configuration when only that project needs it;
+put `aws-docs` in `~/.kiro/settings/mcp.json` for use across projects. Preserve
+existing entries. The general AWS server reads public docs without AWS credentials.
+
+Install uv/uvx and Python 3.12 before using these optional entries. The mcpdoc
+bridge uses `mcp<2` because the tested bridge imports the MCP v1 FastMCP API.
+Use an absolute uvx path locally if the GUI cannot find it; do not commit your
+personal home-directory path. `kiro-docs` offers source listing and page retrieval,
+not full-text search. Begin with its index, then fetch the relevant page.
+
+These integrations are independent of the fictional fixture. Test one actual
+retrieval, such as Kiro's EARS guidance or DynamoDB expression attribute names.
+Record the source URL and result. Check the publisher and package versions when
+updating; a successful connection does not establish every instruction in a page.
